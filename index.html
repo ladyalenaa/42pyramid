@@ -128,7 +128,7 @@ select option{background:#ede6f2}
             <select id="p1_year"></select>
           </div>
         </div>
-        <div><label>Город рождения</label><input type="text" id="p1_city" placeholder=" "></div>
+        <div><label>Место рождения</label><input type="text" id="p1_city" placeholder=" "></div>
         <div><label>Имя</label><input type="text" id="p1_name" placeholder=" "></div>
         <div class="ff"><button class="btn" onclick="goPersonal()">✨ Рассчитать пирамиду</button></div>
       </div>
@@ -153,7 +153,7 @@ select option{background:#ede6f2}
             <select id="p2a_month"></select>
             <select id="p2a_year"></select>
           </div>
-          <label>Город рождения</label>
+          <label>Место рождения</label>
           <input type="text" id="p2a_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p2a_name" placeholder=" ">
@@ -166,7 +166,7 @@ select option{background:#ede6f2}
             <select id="p2b_month"></select>
             <select id="p2b_year"></select>
           </div>
-          <label>Город рождения</label>
+          <label>Место рождения</label>
           <input type="text" id="p2b_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p2b_name" placeholder=" ">
@@ -189,7 +189,7 @@ select option{background:#ede6f2}
             <select id="p3_year"></select>
           </div>
         </div>
-        <div><label>Город рождения</label><input type="text" id="p3_city" placeholder=" "></div>
+        <div><label>Место рождения</label><input type="text" id="p3_city" placeholder=" "></div>
         <div><label>Имя</label><input type="text" id="p3_name" placeholder=" "></div>
         <div class="ff"><button class="btn btn-z" onclick="goZumer()">🔥 Рассчитать зумерскую пирамиду</button></div>
       </div>
@@ -214,7 +214,7 @@ select option{background:#ede6f2}
             <select id="p4a_month"></select>
             <select id="p4a_year"></select>
           </div>
-          <label>Город рождения</label>
+          <label>Место рождения</label>
           <input type="text" id="p4a_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p4a_name" placeholder=" ">
@@ -227,7 +227,7 @@ select option{background:#ede6f2}
             <select id="p4b_month"></select>
             <select id="p4b_year"></select>
           </div>
-          <label>Город рождения</label>
+          <label>Место рождения</label>
           <input type="text" id="p4b_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p4b_name" placeholder=" ">
@@ -642,7 +642,7 @@ function goZumer(){
   var dd=+getVal('p3_day'),mm=+getVal('p3_month'),yyyy=+getVal('p3_year');
   var city=getVal('p3_city').trim(),name=getVal('p3_name').trim();
   if(!dd||!mm||!yyyy){alert('Выберите дату рождения');return;}
-  if(!city){alert('Укажите город рождения');return;}
+  if(!city){alert('Укажите место рождения');return;}
   if(!name){alert('Укажите имя');return;}
   var B=calcBase(dd,mm,yyyy,city,name),base=B.base;
   var vals={};for(var n=1;n<=42;n++)vals[n]=cellVal(base,n);
