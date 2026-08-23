@@ -128,8 +128,9 @@ select option{background:#ede6f2}
             <select id="p1_year"></select>
           </div>
         </div>
-        <div><label>Место рождения</label><input type="text" id="p1_city" placeholder=" "></div>
-        <div><label>Имя</label><input type="text" id="p1_name" placeholder=" "></div>
+        <div><label>Город рождения</label><input type="text" id="p1_city" placeholder=""></div>
+        <div><label>Имя</label><input type="text" id="p1_name" placeholder=""></div>
+        <div><label>Фамилия</label><input type="text" id="p1_surname" placeholder=""></div>
         <div class="ff"><button class="btn" onclick="goPersonal()">✨ Рассчитать пирамиду</button></div>
       </div>
     </div>
@@ -153,10 +154,12 @@ select option{background:#ede6f2}
             <select id="p2a_month"></select>
             <select id="p2a_year"></select>
           </div>
-          <label>Место рождения</label>
+          <label>Город рождения</label>
           <input type="text" id="p2a_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p2a_name" placeholder=" ">
+          <label style="margin-top:6px">Фамилия</label>
+          <input type="text" id="p2a_surname" placeholder=" ">
         </div>
         <div class="compat-person">
           <h4>Партнёр 2</h4>
@@ -166,10 +169,12 @@ select option{background:#ede6f2}
             <select id="p2b_month"></select>
             <select id="p2b_year"></select>
           </div>
-          <label>Место рождения</label>
+          <label>Город рождения</label>
           <input type="text" id="p2b_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p2b_name" placeholder=" ">
+          <label style="margin-top:6px">Фамилия</label>
+          <input type="text" id="p2b_surname" placeholder=" ">
         </div>
       </div>
       <button class="btn" onclick="goCompat()">💫 Рассчитать совместимость</button>
@@ -189,8 +194,9 @@ select option{background:#ede6f2}
             <select id="p3_year"></select>
           </div>
         </div>
-        <div><label>Место рождения</label><input type="text" id="p3_city" placeholder=" "></div>
-        <div><label>Имя</label><input type="text" id="p3_name" placeholder=" "></div>
+        <div><label>Город рождения</label><input type="text" id="p3_city" placeholder=""></div>
+        <div><label>Имя</label><input type="text" id="p3_name" placeholder=""></div>
+        <div><label>Фамилия</label><input type="text" id="p3_surname" placeholder=""></div>
         <div class="ff"><button class="btn btn-z" onclick="goZumer()">🔥 Рассчитать зумерскую пирамиду</button></div>
       </div>
     </div>
@@ -214,10 +220,12 @@ select option{background:#ede6f2}
             <select id="p4a_month"></select>
             <select id="p4a_year"></select>
           </div>
-          <label>Место рождения</label>
+          <label>Город рождения</label>
           <input type="text" id="p4a_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p4a_name" placeholder=" ">
+          <label style="margin-top:6px">Фамилия</label>
+          <input type="text" id="p4a_surname" placeholder=" ">
         </div>
         <div class="compat-person">
           <h4>🔥 Партнёр 2</h4>
@@ -227,10 +235,12 @@ select option{background:#ede6f2}
             <select id="p4b_month"></select>
             <select id="p4b_year"></select>
           </div>
-          <label>Место рождения</label>
+          <label>Город рождения</label>
           <input type="text" id="p4b_city" placeholder=" " style="margin-bottom:8px">
           <label>Имя</label>
           <input type="text" id="p4b_name" placeholder=" ">
+          <label style="margin-top:6px">Фамилия</label>
+          <input type="text" id="p4b_surname" placeholder=" ">
         </div>
       </div>
       <button class="btn btn-z" onclick="goZumerCompat()">🔥 Рассчитать зумерскую совместимость</button>
@@ -292,15 +302,24 @@ function ge(v){return EN.find(function(e){return v>=e.r[0]&&v<=e.r[1];})||EN[0];
 function bi(v){var BANDS=[7,14,21,28,35,42],i=0;while(i<BANDS.length&&v>BANDS[i])i++;return Math.min(i,5);}
 function gl(v,t){return TBLS[t][bi(v)];}
 
-function sumStr(s){var r=0;for(var i=0;i<s.length;i++)r+=LM[s[i]]||0;while(r>42)r-=42;return Math.max(1,r);}
-function calcBase(dd,mm,yyyy,city,name){
+function sumStr(s){var r=0;for(var i=0;i<s.length;i++)r+=LM[s[i]]||0;return r;}
+function correct42(v){while(v>42)v-=42;if(v<1)v=1;return v;}
+function calcBase(dd,mm,yyyy,city,nameStr,surnameStr){
+  // Сумма цифр даты
   var ds=String(dd)+String(mm)+String(yyyy),sd=0;
   ds.split('').forEach(function(d){sd+=+d;});
-  var base=sd+sumStr(city.replace(/[^а-яёА-ЯЁ]/g,''))+sumStr(name.replace(/[^а-яёА-ЯЁ]/g,''));
+  // Число города
+  var sc=sumStr(city.replace(/[^а-яёА-ЯЁ]/g,''));
+  // БЧ = (сумма цифр даты + число города) mod 42
+  var base=sd+sc;
   while(base>42)base-=42;if(base<1)base=1;
-  return{base:base,sd:sd,sc:sumStr(city.replace(/[^а-яёА-ЯЁ]/g,'')),sn:sumStr(name.replace(/[^а-яёА-ЯЁ]/g,''))};
+  // СД = гематрия (имя + фамилия) mod 42
+  var fullName=(nameStr||'')+(surnameStr||'');
+  var sd_val=sumStr(fullName.replace(/[^а-яёА-ЯЁ]/g,''));
+  var shift=sd_val%42;if(shift===0)shift=42;
+  return{base:base,shift:shift,sd:sd,sc:sc};
 }
-function cellVal(base,n){var v=(base*n)%42;return v===0?42:v;}
+function cellVal(base,n,shift){var v=(base*n+(shift||0))%42;return v===0?42:v;}
 function calcAge(yyyy,mm,dd,yr,curMo){var age=yr-yyyy;if(curMo<mm||(curMo===mm&&new Date().getDate()<dd))age--;return Math.max(0,age);}
 function pY(base,yyyy,mm,dd,yr){var age=calcAge(yyyy,mm,dd,yr,new Date().getMonth()+1);var v=base+age-42;while(v>42)v-=42;if(v<1)v=1;return v;}
 function pM(base,yyyy,mm,dd,yr,mo){var age=calcAge(yyyy,mm,dd,yr,mo);var v=base+age+mo-42;while(v>42)v-=42;if(v<1)v=1;return v;}
@@ -621,52 +640,53 @@ function getVal(id){return document.getElementById(id)?document.getElementById(i
 
 function goPersonal(){
   var dd=+getVal('p1_day'),mm=+getVal('p1_month'),yyyy=+getVal('p1_year');
-  var city=getVal('p1_city').trim(),name=getVal('p1_name').trim();
+  var city=getVal('p1_city').trim(),name=getVal('p1_name').trim(),surname=getVal('p1_surname').trim();
   if(!dd||!mm||!yyyy){alert('Выберите дату рождения');return;}
   if(!city){alert('Укажите город рождения');return;}
   if(!name){alert('Укажите имя');return;}
-  var B=calcBase(dd,mm,yyyy,city,name),base=B.base;
-  var vals={};for(var n=1;n<=42;n++)vals[n]=cellVal(base,n);
+  var B=calcBase(dd,mm,yyyy,city,name,surname),base=B.base,shift=B.shift;
+  var vals={};for(var n=1;n<=42;n++)vals[n]=cellVal(base,n,shift);
   var resEl=document.getElementById('p1_res');
   resEl.style.display='block';
-  document.getElementById('p1_br').innerHTML='Базовое число: <strong>'+base+'</strong><br><small>дата('+B.sd+') + город('+B.sc+') + имя('+B.sn+')</small>';
+  document.getElementById('p1_br').innerHTML='Базовое число: <strong>'+base+'</strong> &nbsp;·&nbsp; Сдвиг: <strong>'+shift+'</strong><br><small>БЧ = дата('+B.sd+') + город('+B.sc+') | СД = гематрия имени+фамилии</small>';
   document.getElementById('p1_lg').innerHTML=LV.map(function(l){return '<div class="li"><div class="ld" style="background:'+l.co+'"></div><span>'+l.ch+'</span></div>';}).join('');
   drawPyramid(document.getElementById('p1_pyr'),vals,base,NM);
   var lnk=linkBlock(name,'p1_url','p1_btns');
   document.getElementById('p1_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM);
   resEl.scrollIntoView({behavior:'smooth',block:'start'});
-  saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,type:'classic'},'p1_linkBlock','p1_url','p1_btns');
+  saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,surname:surname,shift:shift,base:base,type:'classic'},'p1_linkBlock','p1_url','p1_btns');
 }
 
 function goZumer(){
   var dd=+getVal('p3_day'),mm=+getVal('p3_month'),yyyy=+getVal('p3_year');
-  var city=getVal('p3_city').trim(),name=getVal('p3_name').trim();
+  var city=getVal('p3_city').trim(),name=getVal('p3_name').trim(),surname=getVal('p3_surname').trim();
   if(!dd||!mm||!yyyy){alert('Выберите дату рождения');return;}
-  if(!city){alert('Укажите место рождения');return;}
+  if(!city){alert('Укажите город рождения');return;}
   if(!name){alert('Укажите имя');return;}
-  var B=calcBase(dd,mm,yyyy,city,name),base=B.base;
-  var vals={};for(var n=1;n<=42;n++)vals[n]=cellVal(base,n);
+  var B=calcBase(dd,mm,yyyy,city,name,surname),base=B.base,shift=B.shift;
+  var vals={};for(var n=1;n<=42;n++)vals[n]=cellVal(base,n,shift);
   var resEl=document.getElementById('p3_res');
   resEl.style.display='block';
-  document.getElementById('p3_br').innerHTML='Базовое число: <strong>'+base+'</strong><br><small>дата('+B.sd+') + город('+B.sc+') + имя('+B.sn+')</small>';
+  document.getElementById('p3_br').innerHTML='Базовое число: <strong>'+base+'</strong> &nbsp;·&nbsp; Сдвиг: <strong>'+shift+'</strong><br><small>БЧ = дата('+B.sd+') + город('+B.sc+') | СД = гематрия имени+фамилии</small>';
   document.getElementById('p3_lg').innerHTML=LV.map(function(l){return '<div class="li"><div class="ld" style="background:'+l.co+'"></div><span>'+l.ch+'</span></div>';}).join('');
   drawPyramid(document.getElementById('p3_pyr'),vals,base,NM_Z);
   var lnk=linkBlock(name,'p3_url','p3_btns');
   document.getElementById('p3_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM_Z);
   resEl.scrollIntoView({behavior:'smooth',block:'start'});
-  saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,type:'zumer'},'p3_linkBlock','p3_url','p3_btns');
+  saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,surname:surname,shift:shift,base:base,type:'zumer'},'p3_linkBlock','p3_url','p3_btns');
 }
 
 function goCompat(){
   var ddA=+getVal('p2a_day'),mmA=+getVal('p2a_month'),yyyyA=+getVal('p2a_year');
   var ddB=+getVal('p2b_day'),mmB=+getVal('p2b_month'),yyyyB=+getVal('p2b_year');
-  var cA=getVal('p2a_city').trim(),nA=getVal('p2a_name').trim();
-  var cB=getVal('p2b_city').trim(),nB=getVal('p2b_name').trim();
+  var cA=getVal('p2a_city').trim(),nA=getVal('p2a_name').trim(),sA=getVal('p2a_surname').trim();
+  var cB=getVal('p2b_city').trim(),nB=getVal('p2b_name').trim(),sB=getVal('p2b_surname').trim();
   if(!ddA||!mmA||!yyyyA||!ddB||!mmB||!yyyyB){alert('Заполните даты для обоих');return;}
-  var bA=calcBase(ddA,mmA,yyyyA,cA,nA).base,bB=calcBase(ddB,mmB,yyyyB,cB,nB).base;
+  var BA=calcBase(ddA,mmA,yyyyA,cA,nA,sA),BB=calcBase(ddB,mmB,yyyyB,cB,nB,sB);
+  var bA=BA.base,sdA=BA.shift,bB=BB.base,sdB=BB.shift;
   var vA={},vB={};
-  for(var n=1;n<=42;n++){vA[n]=cellVal(bA,n);vB[n]=cellVal(bB,n);}
-  vA._base=bA;vB._base=bB;
+  for(var n=1;n<=42;n++){vA[n]=cellVal(bA,n,sdA);vB[n]=cellVal(bB,n,sdB);}
+  vA._base=bA;vB._base=bB;vA._shift=sdA;vB._shift=sdB;
   var result=renderCompat(vA,vB,NM,ddA,mmA,yyyyA,ddB,mmB,yyyyB,'p2_compat_pyr');
   document.getElementById('p2_out').innerHTML='<p class="sect" style="margin-top:0">Пирамида совместимости</p><div style="font-size:13px;color:#7a6490;margin-bottom:10px">Партнёр 1: <b style="color:#7d5fa0">'+bA+'</b> · Партнёр 2: <b style="color:#7d5fa0">'+bB+'</b></div>'+result.html;
   document.getElementById('p2_out').scrollIntoView({behavior:'smooth',block:'start'});
@@ -676,13 +696,14 @@ function goCompat(){
 function goZumerCompat(){
   var ddA=+getVal('p4a_day'),mmA=+getVal('p4a_month'),yyyyA=+getVal('p4a_year');
   var ddB=+getVal('p4b_day'),mmB=+getVal('p4b_month'),yyyyB=+getVal('p4b_year');
-  var cA=getVal('p4a_city').trim(),nA=getVal('p4a_name').trim();
-  var cB=getVal('p4b_city').trim(),nB=getVal('p4b_name').trim();
+  var cA=getVal('p4a_city').trim(),nA=getVal('p4a_name').trim(),sA=getVal('p4a_surname').trim();
+  var cB=getVal('p4b_city').trim(),nB=getVal('p4b_name').trim(),sB=getVal('p4b_surname').trim();
   if(!ddA||!mmA||!yyyyA||!ddB||!mmB||!yyyyB){alert('Заполните даты для обоих');return;}
-  var bA=calcBase(ddA,mmA,yyyyA,cA,nA).base,bB=calcBase(ddB,mmB,yyyyB,cB,nB).base;
+  var BA=calcBase(ddA,mmA,yyyyA,cA,nA,sA),BB=calcBase(ddB,mmB,yyyyB,cB,nB,sB);
+  var bA=BA.base,sdA=BA.shift,bB=BB.base,sdB=BB.shift;
   var vA={},vB={};
-  for(var n=1;n<=42;n++){vA[n]=cellVal(bA,n);vB[n]=cellVal(bB,n);}
-  vA._base=bA;vB._base=bB;
+  for(var n=1;n<=42;n++){vA[n]=cellVal(bA,n,sdA);vB[n]=cellVal(bB,n,sdB);}
+  vA._base=bA;vB._base=bB;vA._shift=sdA;vB._shift=sdB;
   var result=renderCompat(vA,vB,NM_Z,ddA,mmA,yyyyA,ddB,mmB,yyyyB,'p4_compat_pyr');
   document.getElementById('p4_out').innerHTML='<p class="sect" style="margin-top:0">🔥 Зумерская пирамида совместимости</p><div style="font-size:13px;color:#7a6490;margin-bottom:10px">Партнёр 1: <b style="color:#7d5fa0">'+bA+'</b> · Партнёр 2: <b style="color:#7d5fa0">'+bB+'</b></div>'+result.html;
   document.getElementById('p4_out').scrollIntoView({behavior:'smooth',block:'start'});
