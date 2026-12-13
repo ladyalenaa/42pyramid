@@ -477,16 +477,18 @@ function renderPyramid(vals,base,dd,mm,yyyy,name,NMx){
     h+='<div class="pb"><div class="pt">'+yr+' ('+age+' лет)</div><div class="pv" style="color:'+yEn.co+'">яч.№'+cN+' / '+cV+'</div><div class="pd">'+NMx[cN]+'<br><span style="color:'+yEn.co+'">'+yEn.la+' — '+yEn.de+'</span></div></div>';
   });
   h+='</div>';
-  h+='<p class="sect">Месячный прогноз — '+cy+'</p><div class="mg">';
-  for(var mo=1;mo<=12;mo++){
-    var cN=pM(base,yyyy,mm,dd,cy,mo),cV=vals[cN],mEn=ge(cV),isCur=(mo===cm);
-    h+='<div class="mb'+(isCur?' cur':'')+'\" style=\"background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'\"><div class=\"mn\" style=\"color:'+mEn.co+'\">'+MO[mo-1]+'</div>';
-    h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
-    h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
-    h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
-    h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
-  }
-  h+='</div>';
+  [2027,2028].forEach(function(mYr){
+    h+='<p class="sect">Месячный прогноз — '+mYr+'</p><div class="mg">';
+    for(var mo=1;mo<=12;mo++){
+      var cN=pM(base,yyyy,mm,dd,mYr,mo),cV=vals[cN],mEn=ge(cV),isCur=(mYr===cy&&mo===cm);
+      h+='<div class="mb'+(isCur?' cur':'')+'\" style=\"background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'\"><div class=\"mn\" style=\"color:'+mEn.co+'\">'+MO[mo-1]+'</div>';
+      h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
+      h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
+      h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
+      h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
+    }
+    h+='</div>';
+  });
   return h;
 }
 
@@ -595,17 +597,19 @@ function renderCompat(vA,vB,NMx,ddA,mmA,yyyyA,ddB,mmB,yyyyB,pyrId){
   });
   h+='</tbody></table></div>';
 
-  h+='<p class="sect">📅 Месячный прогноз пары — '+cy+'</p>';
-  h+='<div class="mg">';
-  for(var mo=1;mo<=12;mo++){
-    var cN=pMPair(cy,mo),cV=vC[cN],mEn=ge(cV),isCur=(mo===cm);
-    h+='<div class="mb'+(isCur?' cur':'')+'" style="background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'"><div class="mn" style="color:'+mEn.co+'">'+MO[mo-1]+'</div>';
-    h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
-    h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
-    h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
-    h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
-  }
-  h+='</div>';
+  [2027,2028].forEach(function(mYr){
+    h+='<p class="sect">📅 Месячный прогноз пары — '+mYr+'</p>';
+    h+='<div class="mg">';
+    for(var mo=1;mo<=12;mo++){
+      var cN=pMPair(mYr,mo),cV=vC[cN],mEn=ge(cV),isCur=(mYr===cy&&mo===cm);
+      h+='<div class="mb'+(isCur?' cur':'')+'" style="background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'"><div class="mn" style="color:'+mEn.co+'">'+MO[mo-1]+'</div>';
+      h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
+      h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
+      h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
+      h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
+    }
+    h+='</div>';
+  });
 
   return{html:h,vC:vC};
 }
