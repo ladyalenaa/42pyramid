@@ -60,6 +60,15 @@ select option{background:#ede6f2}
 .mb{border-radius:10px;padding:9px 7px;text-align:center;border:1px solid transparent;background:#ede6f2}
 .mb .mn{font-size:11px;font-weight:600;margin-bottom:2px}
 .mb.cur{border-width:2px;background:#e4daf0}
+.mf-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.mf-step{display:inline-flex;align-items:center;gap:4px;background:#ede6f2;border:1px solid #d5c8e4;border-radius:9px;padding:3px}
+.mf-btn{background:#fff;color:#7d5fa0;border:1px solid #d5c8e4;border-radius:7px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+.mf-btn:hover{background:#e4daf0;border-color:#9b7ebd}
+.mf-inp{width:78px;text-align:center;font-size:14px;font-weight:700;color:#3d2b55;background:#fff;border:1px solid #d5c8e4;border-radius:7px;padding:5px 6px;outline:none}
+.mf-inp:focus{border-color:#F172A1;box-shadow:0 0 0 2px rgba(241,114,161,.2)}
+.mf-q{background:#ede6f2;color:#7d5fa0;border:1px solid #d5c8e4;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.mf-q:hover{background:#e4daf0}
+.mf-q.on{background:linear-gradient(135deg,#F172A1,#7d5fa0);color:#fff;border-color:transparent}
 .lg{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:14px}
 .li{display:flex;align-items:center;gap:4px;font-size:12px;color:#7a6490}
 .ld{width:12px;height:12px;border-radius:3px}
@@ -381,8 +390,51 @@ function drawPyramid(pyrEl,vals,base,NMx){
   });
 }
 
+// ==================== ВЫБОР ГОДА МЕСЯЧНОГО ПРОГНОЗА ====================
+var MF_HANDLERS={};
+function renderMFBlock(key,titlePrefix,initYr,buildGrid){
+  MF_HANDLERS[key]={prefix:titlePrefix,build:buildGrid};
+  return '<p class="sect" id="mf_title_'+key+'">'+titlePrefix+' — '+initYr+'</p>'
+    +'<div class="mf-ctrl">'
+    +'<div class="mf-step">'
+    +'<button type="button" class="mf-btn" onclick="stepMF(\''+key+'\',-1)" aria-label="Предыдущий год">◀</button>'
+    +'<input type="number" class="mf-inp" id="mf_yr_'+key+'" value="'+initYr+'" min="1900" max="2200" oninput="onMFInput(\''+key+'\',this.value)" onchange="setMFYear(\''+key+'\',this.value)">'
+    +'<button type="button" class="mf-btn" onclick="stepMF(\''+key+'\',1)" aria-label="Следующий год">▶</button>'
+    +'</div>'
+    +'<button type="button" class="mf-q'+(initYr===2027?' on':'')+'" id="mf_q_'+key+'_2027" onclick="setMFYear(\''+key+'\',2027)">2027</button>'
+    +'<button type="button" class="mf-q'+(initYr===2028?' on':'')+'" id="mf_q_'+key+'_2028" onclick="setMFYear(\''+key+'\',2028)">2028</button>'
+    +'</div>'
+    +'<div class="mg" id="mf_grid_'+key+'">'+buildGrid(initYr)+'</div>';
+}
+function updateMFUI(key,yr){
+  var h=MF_HANDLERS[key];if(!h)return;
+  var t=document.getElementById('mf_title_'+key);if(t)t.textContent=h.prefix+' — '+yr;
+  var g=document.getElementById('mf_grid_'+key);if(g)g.innerHTML=h.build(yr);
+  [2027,2028].forEach(function(qy){
+    var b=document.getElementById('mf_q_'+key+'_'+qy);
+    if(b)b.className='mf-q'+(yr===qy?' on':'');
+  });
+}
+function onMFInput(key,val){
+  if(String(val).trim().length!==4)return;
+  var yr=parseInt(val,10);
+  if(!isNaN(yr)&&yr>=1000&&yr<=9999)updateMFUI(key,yr);
+}
+function setMFYear(key,val){
+  var yr=parseInt(val,10);
+  if(isNaN(yr)||yr<1000||yr>9999)yr=2027;
+  var inp=document.getElementById('mf_yr_'+key);if(inp)inp.value=yr;
+  updateMFUI(key,yr);
+}
+function stepMF(key,delta){
+  var inp=document.getElementById('mf_yr_'+key);
+  var cur=inp?parseInt(inp.value,10):2027;
+  if(isNaN(cur))cur=2027;
+  setMFYear(key,cur+delta);
+}
+
 // ==================== РЕНДЕР 21 ПОКАЗАТЕЛЬ ====================
-function renderPyramid(vals,base,dd,mm,yyyy,name,NMx){
+function renderPyramid(vals,base,dd,mm,yyyy,name,NMx,mfKey){
   function avg(nums){return Math.round(nums.reduce(function(a,n){return a+vals[n];},0)/nums.length);}
   function maxCell(idx,excl){var best=null,bv=-1;LV[idx].nums.forEach(function(n){if(excl&&excl.indexOf(n)>=0)return;if(vals[n]>bv||(vals[n]===bv&&(best===null||n<best))){bv=vals[n];best=n;}});return best;}
 
@@ -477,17 +529,17 @@ function renderPyramid(vals,base,dd,mm,yyyy,name,NMx){
     h+='<div class="pb"><div class="pt">'+yr+' ('+age+' лет)</div><div class="pv" style="color:'+yEn.co+'">яч.№'+cN+' / '+cV+'</div><div class="pd">'+NMx[cN]+'<br><span style="color:'+yEn.co+'">'+yEn.la+' — '+yEn.de+'</span></div></div>';
   });
   h+='</div>';
-  [2027,2028].forEach(function(mYr){
-    h+='<p class="sect">Месячный прогноз — '+mYr+'</p><div class="mg">';
+  h+=renderMFBlock(mfKey||'p1','Месячный прогноз',2027,function(mYr){
+    var mh='';
     for(var mo=1;mo<=12;mo++){
       var cN=pM(base,yyyy,mm,dd,mYr,mo),cV=vals[cN],mEn=ge(cV),isCur=(mYr===cy&&mo===cm);
-      h+='<div class="mb'+(isCur?' cur':'')+'\" style=\"background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'\"><div class=\"mn\" style=\"color:'+mEn.co+'\">'+MO[mo-1]+'</div>';
-      h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
-      h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
-      h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
-      h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
+      mh+='<div class="mb'+(isCur?' cur':'')+'\" style=\"background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'\"><div class=\"mn\" style=\"color:'+mEn.co+'\">'+MO[mo-1]+'</div>';
+      mh+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
+      mh+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
+      mh+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
+      mh+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
     }
-    h+='</div>';
+    return mh;
   });
   return h;
 }
@@ -597,18 +649,17 @@ function renderCompat(vA,vB,NMx,ddA,mmA,yyyyA,ddB,mmB,yyyyB,pyrId){
   });
   h+='</tbody></table></div>';
 
-  [2027,2028].forEach(function(mYr){
-    h+='<p class="sect">📅 Месячный прогноз пары — '+mYr+'</p>';
-    h+='<div class="mg">';
+  h+=renderMFBlock(pyrId,'📅 Месячный прогноз пары',2027,function(mYr){
+    var mh='';
     for(var mo=1;mo<=12;mo++){
       var cN=pMPair(mYr,mo),cV=vC[cN],mEn=ge(cV),isCur=(mYr===cy&&mo===cm);
-      h+='<div class="mb'+(isCur?' cur':'')+'" style="background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'"><div class="mn" style="color:'+mEn.co+'">'+MO[mo-1]+'</div>';
-      h+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
-      h+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
-      h+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
-      h+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
+      mh+='<div class="mb'+(isCur?' cur':'')+'" style="background:'+mEn.co+'22;border-color:'+mEn.co+(isCur?';border-width:2px':'')+'"><div class="mn" style="color:'+mEn.co+'">'+MO[mo-1]+'</div>';
+      mh+='<div style="font-size:12px;font-weight:700;color:#7a6490">яч.'+cN+'</div>';
+      mh+='<div style="font-size:16px;font-weight:800;color:'+mEn.co+'">'+cV+'</div>';
+      mh+='<div style="font-size:9px;color:#7a6490;line-height:1.2;margin-top:1px">'+NMx[cN]+'</div>';
+      mh+='<div style="font-size:10px;color:'+mEn.co+'">'+mEn.la+'</div></div>';
     }
-    h+='</div>';
+    return mh;
   });
 
   return{html:h,vC:vC};
@@ -656,7 +707,7 @@ function goPersonal(){
   document.getElementById('p1_lg').innerHTML=LV.map(function(l){return '<div class="li"><div class="ld" style="background:'+l.co+'"></div><span>'+l.ch+'</span></div>';}).join('');
   drawPyramid(document.getElementById('p1_pyr'),vals,base,NM);
   var lnk=linkBlock(name,'p1_url','p1_btns');
-  document.getElementById('p1_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM);
+  document.getElementById('p1_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM,'p1');
   resEl.scrollIntoView({behavior:'smooth',block:'start'});
   saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,surname:surname,shift:shift,base:base,type:'classic'},'p1_linkBlock','p1_url','p1_btns');
 }
@@ -675,7 +726,7 @@ function goZumer(){
   document.getElementById('p3_lg').innerHTML=LV.map(function(l){return '<div class="li"><div class="ld" style="background:'+l.co+'"></div><span>'+l.ch+'</span></div>';}).join('');
   drawPyramid(document.getElementById('p3_pyr'),vals,base,NM_Z);
   var lnk=linkBlock(name,'p3_url','p3_btns');
-  document.getElementById('p3_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM_Z);
+  document.getElementById('p3_out').innerHTML=lnk+renderPyramid(vals,base,dd,mm,yyyy,name,NM_Z,'p3');
   resEl.scrollIntoView({behavior:'smooth',block:'start'});
   saveAndShowLink({dd:dd,mm:mm,yyyy:yyyy,city:city,name:name,surname:surname,shift:shift,base:base,type:'zumer'},'p3_linkBlock','p3_url','p3_btns');
 }
